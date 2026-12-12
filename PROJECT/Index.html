@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineWorld - Movies</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #1b1b1b;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        h1 span {
+            color: red;
+        }
+
+        header input {
+            padding: 12px 18px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            width: 240px;
+        }
+
+        main {
+            padding: 35px 5% 120px;
+        }
+
+        main h2 {
+            font-size: 30px;
+            margin-bottom: 25px;
+        }
+
+        .filters {
+            margin-bottom: 35px;
+        }
+
+        .filters button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 20px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .filters button:hover,
+        .filters button.active {
+            background: red;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 35px;
+        }
+
+        .movie-card {
+            height: 280px;
+            position: relative;
+            border-radius: 12px;
+            overflow: visible;
+            cursor: pointer;
+            transition: transform 0.4s;
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.08);
+            z-index: 10;
+        }
+
+        .popup {
+            position: absolute;
+            top: 75%;
+            left: 0;
+            width: 100%;
+            padding: 18px;
+            background: #242424;
+            border-radius: 0 0 12px 12px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(15px);
+            transition: 0.4s;
+            box-shadow: 0 10px 25px #000;
+        }
+
+        .movie-card:hover .popup {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .popup h3 {
+            margin-bottom: 10px;
+        }
+
+        .popup p {
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .popup button {
+            background: red;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 5px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        .popup button:hover {
+            background: #cc0000;
+        }
+
+        #noResults {
+            display: none;
+            text-align: center;
+            color: #aaa;
+            font-size: 18px;
+            margin-top: 40px;
+        }
+
+        /* DETAILS PAGE */
+
+        .details-page {
+            display: none;
+            padding: 45px 7%;
+        }
+
+        .details-container {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 14px;
+        }
+
+        .details-container img {
+            width: 280px;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .details-info {
+            max-width: 650px;
+        }
+
+        .details-info h2 {
+            font-size: 35px;
+            margin-bottom: 18px;
+        }
+
+        .details-info p {
+            color: #ccc;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: red;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 20px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .back-btn:hover {
+            background: #cc0000;
+        }
+
+        .story {
+            margin-top: 35px;
+            padding: 25px;
+            background: #242424;
+            border-radius: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #1b1b1b;
+            color: #aaa;
+        }
+
+        @media(max-width: 650px) {
+            .movie-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .movie-card {
+                height: 230px;
+            }
+
+            .details-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .details-container img {
+                width: 220px;
+                height: 320px;
+            }
+
+            header input {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <script src="new.js" defer></script>
+    <script src="details.js" defer></script>
+</head>
+
+<body>
+
+<header>
+    <h1>CINE<span>WORLD</span></h1>
+    <input type="text" id="search" placeholder="Search movies...">
+</header>
+
+<!-- HOME PAGE -->
+
+<main id="homePage">
+
+    <h2>Explore Movies</h2>
+
+    <div class="filters">
+        <button class="active" onclick="filterMovies('All', this)">All</button>
+        <button onclick="filterMovies('Action', this)">Action</button>
+        <button onclick="filterMovies('Sci-Fi', this)">Sci-Fi</button>
+        <button onclick="filterMovies('Drama', this)">Drama</button>
+        <button onclick="filterMovies('Adventure', this)">Adventure</button>
+    </div>
+
+    <div class="movie-grid" id="movieGrid">
+
+        <div class="movie-card" data-genre="Drama" data-title="Oppenheimer">
+            <img src="OPPE.jpeg" alt="Oppenheimer">
+            <div class="popup">
+                <h3>Oppenheimer</h3>
+                <p>⭐ 8.3/10</p>
+                <p>Drama | 2023</p>
+                <p>The story of a scientist who changed history.</p>
+                <button onclick="openDetails('Oppenheimer')">View Details</button>
+            </div>
+        </div>
+
+        <div class="movie-card" data-genre="Sci-Fi" data-title="Interstellar">
+            <img src="Inter.jpeg" alt="Interstellar">
+            <div class="popup">
+                <h3>Interstellar</h3>
+                <p>⭐ 8.7/10</p>
+                <p>Sci-Fi | 2014</p>
+                <p>A journey across space and time.</p>
+                <button onclick="openDetails('Interstellar')">View Details</button>
+            </div>
+        </div>
+
+        <div class="movie-card" data-genre="Action" data-title="The Dark Knight">
+            <img src="DK.jpeg" alt="The Dark Knight">
+            <div class="popup">
+                <h3>The Dark Knight</h3>
+                <p>⭐ 9.0/10</p>
+                <p>Action | 2008</p>
+                <p>A superhero faces a dangerous enemy.</p>
+                <button onclick="openDetails('The Dark Knight')">View Details</button>
+            </div>
+        </div>
+
+        <div class="movie-card" data-genre="Action" data-title="Deadpool & Wolverine">
+            <img src="DW.jpeg" alt="Deadpool & Wolverine">
+            <div class="popup">
+                <h3>Deadpool & Wolverine</h3>
+                <p>⭐ 7.5/10</p>
+                <p>Action | 2024</p>
+                <p>Two heroes team up for an adventure.</p>
+                <button onclick="openDetails('Deadpool & Wolverine')">View Details</button>
+            </div>
+        </div>
+
+        <div class="movie-card" data-genre="Adventure" data-title="Aquaman and the Lost Kingdom">
+            <img src="Aqua.jpeg" alt="Aquaman">
+            <div class="popup">
+                <h3>Aquaman and the Lost Kingdom</h3>
+                <p>⭐ 6.0/10</p>
+                <p>Adventure | 2023</p>
+                <p>Aquaman fights to protect Atlantis.</p>
+                <button onclick="openDetails('Aquaman and the Lost Kingdom')">View Details</button>
+            </div>
+        </div>
+
+        <div class="movie-card" data-genre="Action" data-title="Fast X">
+            <img src="FF.jpeg" alt="Fast X">
+            <div class="popup">
+                <h3>Fast X</h3>
+                <p>⭐ 5.8/10</p>
+                <p>Action | 2023</p>
+                <p>Dom Toretto faces his most dangerous enemy.</p>
+                <button onclick="openDetails('Fast X')">View Details</button>
+            </div>
+        </div>
+
+    </div>
+
+    <p id="noResults">No movies found matching your search.</p>
+
+</main>
+
+<!-- MOVIE DETAILS PAGE -->
+
+<section class="details-page" id="detailsPage">
+
+    <div class="details-container">
+
+        <img id="detailPoster" src="" alt="Movie Poster">
+
+        <div class="details-info">
+
+            <h2 id="detailTitle"></h2>
+
+            <p id="detailRating"></p>
+            <p id="detailGenre"></p>
+            <p id="detailYear"></p>
+            <p id="detailDuration"></p>
+
+            <h3>About the Movie</h3>
+
+            <p id="detailDescription"></p>
+
+            <p id="detailDirector"></p>
+            <p id="detailCast"></p>
+
+            <button class="back-btn" onclick="goHome()">
+                ← Back to Movies
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="story">
+        <h2>Movie Story</h2>
+        <p id="detailStory"></p>
+    </div>
+
+</section>
+
+<footer>
+    <h2>CINE<span>WORLD</span></h2>
+    <p>Your destination for movies and entertainment.</p>
+    <p>© 2026 CineWorld</p>
+</footer>
+
+</body>
+</html>
